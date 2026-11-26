@@ -13,13 +13,14 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 17 for Android SDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -28,6 +29,12 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-25" "build-tools;25.0.3"
+
+      - name: Setup Java 8 for old Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
