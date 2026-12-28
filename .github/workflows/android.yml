@@ -16,20 +16,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Java 17 нужна для запуска современного sdkmanager
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+      # Не используем android-actions/setup-android@v3:
+      # он пытается установить устаревший пакет "tools"
       - name: Install Android SDK 25
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-25" "build-tools;25.0.3" "platform-tools"
+          SDKMANAGER="$(command -v sdkmanager || find "$ANDROID_HOME" -type f -name sdkmanager | head -n 1)"
 
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found!"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-25" \
+            "build-tools;25.0.3"
+
+      # Старому Gradle проекта оставляем Java 8
       - name: Setup Java 8
         uses: actions/setup-java@v4
         with:
@@ -40,6 +52,9 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '1.12.13+hotfix.9'
+
+      - name: Flutter version
+        run: flutter --version
 
       - name: Get dependencies
         run: flutter pub get
